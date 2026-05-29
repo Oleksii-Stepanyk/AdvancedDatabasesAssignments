@@ -1,0 +1,21 @@
+services:
+  db:
+    build: .
+    container_name: postgres_db
+    restart: always
+    environment: 
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: supersecurepassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_practice:/var/lib/postgresql
+    command: 
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_cron
+      - -c
+      - cron.database_name=assignment_1
+
+volumes:
+  pgdata_practice:
