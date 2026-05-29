@@ -10,6 +10,14 @@ BEGIN
         RAISE EXCEPTION 'Account with ID % not found.', p_account_id;
     END IF;
 
+    UPDATE cards
+    SET status = 'BLOCKED'
+    WHERE account_id = p_account_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'No cards with associated ID % found.', p_account_id;
+    END IF;
+
     UPDATE transactions
     SET status = 'DECLINED'
     WHERE account_id = p_account_id
