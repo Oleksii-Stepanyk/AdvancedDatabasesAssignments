@@ -15,7 +15,7 @@ services:
       - -c
       - shared_preload_libraries=pg_cron
       - -c
-      - cron.database_name=assignment_1
+      - cron.database_name=postgres
 
 volumes:
   pgdata_practice:

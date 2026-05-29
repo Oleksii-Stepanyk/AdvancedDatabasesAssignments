@@ -19,11 +19,11 @@ BEGIN
         RETURN 0;
     END IF;
 
-    IF v_merchant_country != v_customer_country THEN
-        v_risk_score := 85;
-    ELSEIF v_amount > 50000.00 OR
+    IF v_amount > 50000.00 OR
            (v_amount > 10000.00 and upper(v_currency) != 'UAH') THEN
         v_risk_score := 95;
+    ELSEIF v_merchant_country != v_customer_country THEN
+        v_risk_score := 85;
     END IF;
 
     RETURN v_risk_score;
