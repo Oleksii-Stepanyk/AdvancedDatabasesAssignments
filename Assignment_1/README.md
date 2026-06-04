@@ -76,3 +76,9 @@ Materialized view needs to be manually updated, which isn't always a convenient 
 No additional installation is needed, because it comes preinstalled in my docker image and already attached to the database.
 
 `pg_cron` executes `refresh_fraud_dashboard` procedure every day at 00:05, which refreshes view and inserts record to `audit_log` table
+
+# AI USAGE
+
+### [Sample Data Generation and Insertion](https://gemini.google.com/share/7b5a7058fa0a)
+
+### [Assignment Roadmap](https://gemini.google.com/share/f5ffa7c75f82)
