@@ -87,3 +87,22 @@ CREATE TRIGGER after_transaction_insert
     ON transactions
     FOR EACH ROW
 EXECUTE FUNCTION trg_evaluate_transaction_risk();
+
+CREATE OR REPLACE FUNCTION trg_log_transaction_status_history()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.status IS DISTINCT FROM NEW.status THEN
+        INSERT INTO transaction_status_history (
+            transaction_id, old_status, new_status, changed_at, changed_by
+        ) VALUES (
+            NEW.transaction_id, OLD.status, NEW.status, CURRENT_TIMESTAMP, CURRENT_USER
+        );
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER after_transaction_status_change
+    AFTER UPDATE OF status ON transactions
+    FOR EACH ROW
+EXECUTE FUNCTION trg_log_transaction_status_history();
