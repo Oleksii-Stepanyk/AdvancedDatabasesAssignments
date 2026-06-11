@@ -12,8 +12,6 @@ For performance evaluation the next tools were utilized
 
 ### **2. Problems & Optimizations**
 
-![heavy_queries_before](heavy_queries_before.png)
-
 After analyzing query history, there are few heavy SELECT queries visible in plain sight. Here`s what I did to them and why.
 
 1) The problem with next query is leading wildcard in filtering, due to which, B-tree index can't be applied. Instead, we can use GIN index with trigram extension
@@ -82,7 +80,9 @@ ORDER BY revenue DESC
 LIMIT 100;
 ```
 
-Solution: 1) Partial index for active customers. 2) Adding orders count and total amount as separate columns in customer table
+Solution: 
+1) Partial index for active customers. (Or partition the table by customer status, which will also work)
+2) Adding orders count and total amount as separate columns in customer table
 ```sql
 -- partial index
 CREATE INDEX idx_active_customers
@@ -234,7 +234,30 @@ After:
 
 ---
 
-### **3. Performance - Before and After**
+### **3. Bonus - Deadlock Prevention**
+
+Here we can see process 86827 and 86840 blocking each other - deadlock.
+
+![deadlock-1](deadlock-1.png)
+![deadlock-2](deadlock-2.png)
+
+PostgreSQL can handle deadlock by itself, so we can force smaller timeout to get out of deadlock faster.
+    
+```sql
+SET deadlock_timeout = '500ms';
+```
+
+Alternatively, to fix it completely, we need to fix the queries. The solution is to sort rows by primary keys in ascending order. This ensures, that all transactions are consistent in style and will run one after another.
+
+---
+
+### **4. Performance - Before and After**
+
+Before:
+![heavy_queries_before](heavy_queries_before.png)
+
+After:
+![heavy_queries_after](heavy_queries_after.png)
 
 | Query / Operation | Pre-Optimization Execution | Post-Optimization Execution | Primary Improvement Mechanism |
 | :--- | :--- | :--- | :--- |
