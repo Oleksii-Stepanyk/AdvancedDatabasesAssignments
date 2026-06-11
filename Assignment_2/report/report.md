@@ -238,6 +238,8 @@ After:
 
 Here we can see process 86827 and 86840 blocking each other - deadlock.
 
+This is caused by inconsistent locking of rows. First transaction locks ID 1, then ID 2, while the second transaction locks vice versa.
+
 ![deadlock-1](deadlock-1.png)
 ![deadlock-2](deadlock-2.png)
 
@@ -259,5 +261,11 @@ Before:
 After:
 ![heavy_queries_after](heavy_queries_after.png)
 
-| Query / Operation | Pre-Optimization Execution | Post-Optimization Execution | Primary Improvement Mechanism |
-| :--- | :--- | :--- | :--- |
+| Query / Operation | Pre-Optimization Execution | Post-Optimization Execution | Pre-Optimization Buffer Hit | Post-Optimization Buffer Hit |
+| :--- | :--- | :--- | :--- | :--- |
+| 1. Email Filtering | 2.109 ms | 0.030 ms | 347 | 7 |
+| 2. Paid Orders | 14.953 ms | 4.723 ms | 1234 | 1540 |
+| 3. Orders of Active Customers | 23.554 ms | 2.260 ms | 2947 | 440 |
+| 4. Popular Events | 66.673 ms | 36.175 ms | 5272 | 259 |
+| 5. Revenue by Category | 82.713 ms | 0.019 ms | 2343 | 1 |
+| 6. All Events | 44.477 ms | 19.022 ms | 11209 | 1794 |
