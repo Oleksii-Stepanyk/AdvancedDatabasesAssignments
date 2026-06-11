@@ -335,16 +335,14 @@ def slow_queries_worker() -> None:
               AND status = 'paid';
         """),
         ("heavy_join", """
-            SELECT
-                c.customer_id,
-                c.full_name,
-                COUNT(o.order_id) AS orders_count,
-                SUM(o.total_amount) AS revenue
-            FROM customers c
-            JOIN orders o ON c.customer_id = o.customer_id
-            WHERE c.status = 'active'
-            GROUP BY c.customer_id, c.full_name
-            ORDER BY revenue DESC
+            SELECT 
+                customer_id,
+                full_name,
+                orders_count,
+                total_revenue
+            FROM customers
+            WHERE status = 'active'
+            ORDER BY total_revenue DESC
             LIMIT 100;
         """),
         ("events_aggregation", """
@@ -360,13 +358,8 @@ def slow_queries_worker() -> None:
             LIMIT 200;
         """),
         ("items_products_join", """
-            SELECT
-                p.category,
-                COUNT(*) AS items_sold,
-                SUM(oi.quantity * oi.unit_price) AS revenue
-            FROM order_items oi
-            JOIN products p ON oi.product_id = p.product_id
-            GROUP BY p.category
+            SELECT * 
+            FROM mv_revenue_by_category
             ORDER BY revenue DESC;
         """),
         ("cartesian_pressure", """
