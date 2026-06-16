@@ -1,0 +1,52 @@
+/* Task 1 */
+SET product:1:name "Asus Vivobook Pro 16"
+SET product:1:price "46000"
+SET product:1:category "Laptop"
+
+GET product:1:name
+GET product:1:price
+GET product:1:category
+
+/* Task 2 */
+HSET product:2 name "QQBZ" price "2599" category "CPU" stock "1"
+
+// Get fields
+HKEYS product:2
+
+// Get fields and values
+HGETALL product:2
+
+/* Task 3 */
+LPUSH recent_orders "order_1" "order_2" "order_3" "order_4" "order_5" "order_6" "order_7" "order_8" "order_9" "order_10"
+LRANGE recent_orders 0 -1
+LRANGE recent_orders 0 2
+
+/* Task 4 */
+SADD product_tags "laptop" "computer" "CPU" "GPU" "tea" "coffee" "FPV" "water"
+SADD product_tags "FPV"
+
+SMEMBERS product_tags
+
+SISMEMBER product_tags "FPV"
+SISMEMBER product_tags "FPS"
+
+/* Task 5 */
+SET featured_product "QQBZ Pro Max" EX 60
+TTL featured_product
+GET featured_product
+
+/* Task 6 */
+SET cache:product:1001 "{i'm lazy creating real json}" EX 120
+GET cache:product:1001
+TTL cache:product:1001
+
+/* Bonus */
+ZADD sales_leaderboard 100 "QQBZ" 300 "QQBY" 250 "QQBX" 140 "QQBA" 188 "QQBB"
+
+// With score
+ZREVRANGE sales_leaderboard 0 -1 WITHSCORES
+ZREVRANGE sales_leaderboard 0 0 WITHSCORES
+
+// Products only
+ZREVRANGE sales_leaderboard 0 -1
+ZREVRANGE sales_leaderboard 0 0
